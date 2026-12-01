@@ -699,6 +699,17 @@ class ControlPlaneManager:
         self._disconnect_thread.start()
 
 
+    def wait_disconnect_handling(self, timeout_s: float = 60.0) -> None:
+        """Wait for the safe state started by a lost control connection, which ends by
+        requesting a reconnect. Called by the main loop before it clears the requests of the
+        previous session: a request arriving after the clear would end the next session as
+        soon as it is established (the server then sees the client lost during its startup
+        configuration)."""
+        thread = getattr(self, "_disconnect_thread", None)
+        if thread is not None and thread.is_alive() and thread is not threading.current_thread():
+            self.logger.info("Waiting for the safe state of the lost connection before reconnecting")
+            thread.join(timeout=timeout_s)
+
     def _safe_state_then_reconnect(self) -> None:
         try:
             self.runtime.enter_safe_state()
