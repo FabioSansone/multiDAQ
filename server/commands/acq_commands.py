@@ -3,6 +3,7 @@ import cmd2
 
 from server.core.server_state import command_guard, ServerFSM, acquisition_guard, AcquisitionMode
 from server.utils.logger import get_logger
+from server.utils.client_targets import add_target_arguments
 
 
 logger = get_logger("acquisition_commands")
@@ -78,6 +79,9 @@ def _add_common_acquisition_arguments(parser: argparse.ArgumentParser) -> None:
     threshold_group.add_argument("--threshold-pe", type=float, default=None, help="Common threshold in PE (converted per-channel via calibration data).")
     threshold_group.add_argument("--threshold-mv-map", type=str, default=None, help='Per-channel threshold in mV, e.g. "0:400,1:420".')
     threshold_group.add_argument("--threshold-pe-map", type=str, default=None, help='Per-channel threshold in PE, e.g. "0:2,1:2.5".')
+
+    # Only some clients take part in the run (default: every operational client).
+    add_target_arguments(parser)
 
 
 acquisition_parser = cmd2.Cmd2ArgumentParser()

@@ -3,6 +3,7 @@ import threading
 from server.utils.logger import get_logger
 from server.services.client_command_service import CommandPlane
 from server.core.server_state import ServerFSM, ServerFSMEvent
+from server.utils.client_targets import resolve_targets
 
 
 class AcquisitionOrchestrator:
@@ -44,6 +45,11 @@ class AcquisitionOrchestrator:
 
         if not client_ids:
             self.poutput("No operational clients ready for acquisition.")
+            return
+
+        client_ids = resolve_targets(self, args, client_ids, "acquisition start")
+
+        if client_ids is None:
             return
 
         started = self.server_state.process_event(

@@ -4,6 +4,10 @@ from typing import List
 from server.utils.logger import get_logger
 from server.core.server_state import command_guard, ServerFSM
 from server.utils.channels import hv_to_user_channels, normalize_user_channels
+from server.utils.client_targets import (
+    parse_comma_separated_strings as _parse_comma_separated_strings,
+    resolve_targets as _resolve_hv_targets,
+)
 
 logger = get_logger("hv_commands")
 
@@ -90,68 +94,6 @@ def _print_hv_reply(self, client_name: str, command: str, args: argparse.Namespa
             f"Client {client_name}: HV command completed successfully."
         )
 
-
-def _parse_comma_separated_strings(value: str | None) -> list[str]:
-    if not value:
-        return []
-    return [item.strip() for item in value.split(",") if item.strip()]
-
-
-def _resolve_hv_targets(self, args, connected_client_ids: list[bytes], command_label: str) -> list[bytes] | None:
-    """
-    Resolve which clients an hv subcommand should target, based on
-    --client_ids / --batch_ids / --multipmt_ids. Returns None (and prints
-    an error) if resolution fails or is ambiguous.
-    """
-    provided_groups = [
-        (name, value) for name, value in (
-            ("client_ids", args.client_ids),
-            ("batch_ids", args.batch_ids),
-            ("multipmt_ids", args.multipmt_ids),
-        ) if value is not None
-    ]
-
-    if len(provided_groups) > 1:
-        names = ", ".join(f"--{name}" for name, _ in provided_groups)
-        self.poutput(f"Specify only ONE of --client_ids, --batch_ids, --multipmt_ids (got: {names}).")
-        return None
-
-    if not provided_groups:
-        return list(connected_client_ids)
-
-    group_name, group_value = provided_groups[0]
-    raw_ids = _parse_comma_separated_strings(group_value)
-
-    if not raw_ids:
-        self.poutput(f"No valid values provided for --{group_name}.")
-        return None
-
-    resolved_client_ids: list[bytes] = []
-    unresolved: list[str] = []
-
-    for raw_id in raw_ids:
-        if group_name == "client_ids":
-            candidate = self.server_state.find_client(raw_id)
-            resolved = candidate if candidate in connected_client_ids else None
-        elif group_name == "batch_ids":
-            resolved = self.server_state.get_client_id_by_batch_id(raw_id)
-        else:
-            resolved = self.server_state.get_client_id_by_multipmt_id(raw_id)
-
-        if resolved is None:
-            unresolved.append(raw_id)
-        else:
-            resolved_client_ids.append(resolved)
-
-    if unresolved:
-        self.poutput(f"Could not resolve {group_name}: {unresolved}")
-        logger.error(f"{command_label}: unresolved {group_name}: {unresolved}")
-
-    if not resolved_client_ids:
-        self.poutput(f"No clients resolved for {command_label}. Aborting.")
-        return None
-
-    return resolved_client_ids
 
 def _parse_channel_serial_map(value: str) -> dict[int, str] | None:
     pairs: dict[int, str] = {}
