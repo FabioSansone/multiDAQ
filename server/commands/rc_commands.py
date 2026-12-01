@@ -3,6 +3,7 @@ import cmd2
 
 from server.utils.logger import get_logger
 from server.core.server_state import command_guard, ServerFSM, ServerFSMEvent
+from server.utils.client_targets import add_target_arguments, resolve_targets
 
 
 logger = get_logger("rc_commands")
@@ -50,6 +51,11 @@ align_parser = rc_subparsers.add_parser("align_hv",
 align_parser.add_argument("--channels", type=str, default="all",
                           help='Channels selected. Can be "all" or comma separated string list')
 align_parser.add_argument("--standard-addr", type=int, default=None, help="Optional Modbus address to look for first when scanning the FEB")
+
+
+# Every rc subcommand can be limited to some clients, as the hv commands.
+for _rc_subparser in rc_subparsers.choices.values():
+    add_target_arguments(_rc_subparser)
 
 
 
@@ -107,6 +113,11 @@ def do_rc(self, args: argparse.Namespace) -> None:
 
     if not client_ids:
         self.poutput("No connected clients.")
+        return
+
+    client_ids = resolve_targets(self, args, client_ids, f"rc {args.parameter}")
+
+    if client_ids is None:
         return
 
     if args.parameter == "program_feb":
