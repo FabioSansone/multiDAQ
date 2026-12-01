@@ -136,6 +136,10 @@ def main() -> int:
             
             monitoring_manager.start_command_thread()
 
+            # All the planes are up: from now on a plane lost alone is recovered by the plane
+            acquisition_manager.enable_recovery()
+            monitoring_manager.enable_recovery()
+
             while (
                 not control_manager.reconnect_requested.is_set()
                 and not acquisition_manager.reconnect_requested.is_set()

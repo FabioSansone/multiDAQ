@@ -50,6 +50,9 @@ class AcquisitionPlaneManager:
 
         self.command_thread: Optional[threading.Thread] = None
         self._recovery_stop = threading.Event()
+        # Set only while the whole client is connected (main loop): a plane lost during a full
+        # reconnection must not be rebuilt on its own (its hellos would pile up on the server)
+        self._recovery_enabled = threading.Event()
         self._recovery_thread: Optional[threading.Thread] = None
 
         self.logger = get_logger("acq_manager")
@@ -379,9 +382,16 @@ class AcquisitionPlaneManager:
 
         self.logger.info("Acquisition listener stopped")
 
+    def enable_recovery(self) -> None:
+        """The whole client is connected again: from now on a loss of this plane alone is
+        recovered by the plane. Called by the main loop."""
+        self._recovery_enabled.set()
+
     def stop_recovery(self) -> None:
         """Stop the recovery of the plane and wait for its thread. Called before the whole
-        client reconnects: the recovery must not rebuild the socket the main loop is closing."""
+        client reconnects: the recovery must not rebuild the socket the main loop is closing.
+        Recovery stays off until enable_recovery()."""
+        self._recovery_enabled.clear()
         self._recovery_stop.set()
 
         thread = self._recovery_thread
@@ -485,8 +495,12 @@ class AcquisitionPlaneManager:
         if self.command_thread is not None and self.command_thread.is_alive():
             self.command_thread.join(timeout=2.0)
 
+        if not self._recovery_enabled.is_set():
+            self.logger.info("Acquisition plane lost while the whole client reconnects: no recovery of the plane alone")
+            return False
+
         attempt = 0
-        while not self._recovery_stop.is_set():
+        while not self._recovery_stop.is_set() and self._recovery_enabled.is_set():
             attempt += 1
             self.logger.info(f"Acquisition plane recovery, attempt {attempt}")
 
