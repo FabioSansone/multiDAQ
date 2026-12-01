@@ -67,10 +67,10 @@
     {
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 0
+        "y": 0,
+        "w": 24,
+        "h": 1
       },
       "id": 25,
       "panels": [],
@@ -80,10 +80,10 @@
     {
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 1
+        "y": 1,
+        "w": 24,
+        "h": 1
       },
       "id": 26,
       "title": "Environment",
@@ -97,8 +97,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "dark-red",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -118,7 +117,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -150,18 +149,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
-        "w": 24,
         "x": 0,
-        "y": 2
+        "y": 2,
+        "w": 24,
+        "h": 10
       },
       "id": 1,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -178,7 +184,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_temperature_celsius{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Main Temperature",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -195,8 +201,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "dark-blue",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -216,7 +221,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -252,18 +257,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 12
+        "y": 12,
+        "w": 24,
+        "h": 9
       },
       "id": 3,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -280,7 +292,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_humidity_percent{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Main Humidity",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -297,8 +309,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "dark-green",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -318,7 +329,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -348,18 +359,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
-        "w": 24,
         "x": 0,
-        "y": 21
+        "y": 21,
+        "w": 24,
+        "h": 10
       },
       "id": 4,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -376,7 +394,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_pressure_hectopascals{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Main Pressure",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -388,10 +406,10 @@
     {
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 31
+        "y": 31,
+        "w": 24,
+        "h": 1
       },
       "id": 27,
       "title": "Board Status",
@@ -405,8 +423,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#f59e0b",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -428,7 +445,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -462,18 +479,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
-        "w": 24,
         "x": 0,
-        "y": 32
+        "y": 32,
+        "w": 24,
+        "h": 10
       },
       "id": 5,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -490,7 +514,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_voltage_5v_volts{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} 5V",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -507,8 +531,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#8b5cf6",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -530,7 +553,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -564,18 +587,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 42
+        "y": 42,
+        "w": 24,
+        "h": 9
       },
       "id": 6,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -592,7 +622,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_voltage_3v3_volts{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} 3V3",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -609,8 +639,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#14b8a6",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -632,7 +661,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -662,18 +691,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 51
+        "y": 51,
+        "w": 24,
+        "h": 9
       },
       "id": 7,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -690,7 +726,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_current_amperes{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Main Current",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -707,8 +743,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#ef4444",
-            "mode": "fixed"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -728,7 +763,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 3,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -762,18 +797,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 60
+        "y": 60,
+        "w": 24,
+        "h": 9
       },
       "id": 2,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -790,7 +832,7 @@
           },
           "editorMode": "code",
           "expr": "multidaq_main_fpga_temperature_celsius{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_main_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"main\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"main\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} FPGA Temperature",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -800,16 +842,567 @@
       "type": "timeseries"
     },
     {
+      "id": 31,
+      "type": "row",
+      "title": "HV - all multiPMTs",
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 69
+        "y": 69,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 32,
+      "type": "table",
+      "title": "Channel enabled (now)",
+      "description": "Last HV sample (stream active, < 3 min)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "expr": "label_join(label_replace(\n  last_over_time(multidaq_hv_channel_enabled{client_id=~\"$client_id\"}[3m])\n  and on(client_id) (multidaq_monitor_stream_active{client_id=~\"$client_id\", section=\"hv\"} == 1),\n  \"ch\", \"Ch $1\", \"channel\", \"(.*)\"),\n  \"mpmt\", \" · \", \"multipmt_id\", \"batch_id\")",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "ch",
+            "rowField": "mpmt",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background"
+            },
+            "inspect": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "ON",
+                  "color": "#22c55e",
+                  "index": 0
+                },
+                "0": {
+                  "text": "OFF",
+                  "color": "#6b7280",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mpmt\\ch"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "multiPMT"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 10,
+        "h": 6
+      }
+    },
+    {
+      "id": 33,
+      "type": "table",
+      "title": "HV power (now)",
+      "description": "Last HV sample (stream active, < 3 min)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "expr": "label_join(label_replace(\n  last_over_time(multidaq_hv_power_enabled{client_id=~\"$client_id\"}[3m])\n  and on(client_id) (multidaq_monitor_stream_active{client_id=~\"$client_id\", section=\"hv\"} == 1),\n  \"ch\", \"Ch $1\", \"channel\", \"(.*)\"),\n  \"mpmt\", \" · \", \"multipmt_id\", \"batch_id\")",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "ch",
+            "rowField": "mpmt",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background"
+            },
+            "inspect": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "ON",
+                  "color": "#facc15",
+                  "index": 0
+                },
+                "0": {
+                  "text": "OFF",
+                  "color": "#6b7280",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mpmt\\ch"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "multiPMT"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 70,
+        "w": 10,
+        "h": 6
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "dark-red",
+                  "index": 1,
+                  "text": "BAD"
+                },
+                "1": {
+                  "color": "dark-green",
+                  "index": 0,
+                  "text": "OK"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 70,
+        "w": 4,
+        "h": 6
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.2.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "multidaq_hv_ok{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id,batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id,batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=~\"$client_id\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=~\"$client_id\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "HV OK",
+      "transparent": true,
+      "type": "stat"
+    },
+    {
+      "id": 34,
+      "type": "table",
+      "title": "Voltage (now)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "expr": "label_join(label_replace(\n  last_over_time(multidaq_hv_voltage_volts{client_id=~\"$client_id\"}[3m])\n  and on(client_id) (multidaq_monitor_stream_active{client_id=~\"$client_id\", section=\"hv\"} == 1),\n  \"ch\", \"Ch $1\", \"channel\", \"(.*)\"),\n  \"mpmt\", \" · \", \"multipmt_id\", \"batch_id\")",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "ch",
+            "rowField": "mpmt",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "volt",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mpmt\\ch"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "multiPMT"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 35,
+      "type": "table",
+      "title": "Current (now)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "expr": "label_join(label_replace(\n  last_over_time(multidaq_hv_current_amperes{client_id=~\"$client_id\"}[3m])\n  and on(client_id) (multidaq_monitor_stream_active{client_id=~\"$client_id\", section=\"hv\"} == 1),\n  \"ch\", \"Ch $1\", \"channel\", \"(.*)\"),\n  \"mpmt\", \" · \", \"multipmt_id\", \"batch_id\")",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "ch",
+            "rowField": "mpmt",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "µA",
+          "decimals": 3
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mpmt\\ch"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "multiPMT"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 76,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 24,
+        "h": 1
       },
       "id": 28,
-      "title": "HV",
-      "type": "row"
+      "title": "HV · $detail",
+      "type": "row",
+      "panels": []
     },
     {
       "datasource": {
@@ -862,10 +1455,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
         "x": 0,
-        "y": 70
+        "y": 83,
+        "w": 12,
+        "h": 8
       },
       "id": 11,
       "options": {
@@ -891,8 +1484,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_hv_channel_enabled{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=~\"$client_id\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=~\"$client_id\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "multidaq_hv_channel_enabled{\r\n  client_id=\"$detail\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=\"$detail\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=\"$detail\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -952,10 +1545,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 70
+        "x": 12,
+        "y": 83,
+        "w": 12,
+        "h": 8
       },
       "id": 12,
       "options": {
@@ -981,8 +1574,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_hv_power_enabled{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=~\"$client_id\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=~\"$client_id\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "multidaq_hv_power_enabled{\r\n  client_id=\"$detail\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=\"$detail\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=\"$detail\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -991,91 +1584,6 @@
       "title": "Power Status",
       "transparent": true,
       "type": "status-history"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "dark-red",
-                  "index": 1,
-                  "text": "BAD"
-                },
-                "1": {
-                  "color": "dark-green",
-                  "index": 0,
-                  "text": "OK"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 70
-      },
-      "id": 13,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "13.2.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "editorMode": "code",
-          "expr": "multidaq_hv_ok{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id,batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)\r\nand on(client_id, multipmt_id,batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{\r\n      client_id=~\"$client_id\"\r\n    }\r\n  )\r\n  <\r\n  on(client_id, multipmt_id,batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{\r\n      client_id=~\"$client_id\",\r\n      section=\"hv\"\r\n    }\r\n  )\r\n)",
-          "legendFormat": "{{multipmt_id}} HV Ok",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "HV Status",
-      "transparent": true,
-      "type": "stat"
     },
     {
       "datasource": {
@@ -1248,10 +1756,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 78
+        "y": 91,
+        "w": 24,
+        "h": 9
       },
       "id": 8,
       "options": {
@@ -1275,8 +1783,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_hv_voltage_volts{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "multidaq_hv_voltage_volts{\r\n  client_id=\"$detail\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -1456,10 +1964,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 87
+        "y": 100,
+        "w": 24,
+        "h": 9
       },
       "id": 9,
       "options": {
@@ -1483,8 +1991,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_hv_current_amperes{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "multidaq_hv_current_amperes{\r\n  client_id=\"$detail\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -1664,10 +2172,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 24,
         "x": 0,
-        "y": 96
+        "y": 109,
+        "w": 24,
+        "h": 9
       },
       "id": 10,
       "options": {
@@ -1691,8 +2199,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_hv_temperature_celsius{\r\n  client_id=~\"$client_id\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "multidaq_hv_temperature_celsius{\r\n  client_id=\"$detail\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -1871,10 +2379,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
         "x": 0,
-        "y": 105
+        "y": 118,
+        "w": 12,
+        "h": 9
       },
       "id": 14,
       "options": {
@@ -1898,8 +2406,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  multidaq_hv_voltage_volts{\r\n    client_id=~\"$client_id\"\r\n  }\r\n  /\r\n  avg_over_time(\r\n    multidaq_hv_voltage_volts{\r\n      client_id=~\"$client_id\"\r\n    }[${__range}] @ end()\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "(\r\n  multidaq_hv_voltage_volts{\r\n    client_id=\"$detail\"\r\n  }\r\n  /\r\n  avg_over_time(\r\n    multidaq_hv_voltage_volts{\r\n      client_id=\"$detail\"\r\n    }[${__range}] @ end()\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -2079,10 +2587,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
         "x": 12,
-        "y": 105
+        "y": 118,
+        "w": 12,
+        "h": 9
       },
       "id": 16,
       "options": {
@@ -2106,8 +2614,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  (\r\n    multidaq_hv_voltage_volts{\r\n      client_id=~\"$client_id\"\r\n    }\r\n    /\r\n    avg_over_time(\r\n      multidaq_hv_voltage_volts{\r\n        client_id=~\"$client_id\"\r\n      }[${__range}] @ end()\r\n    )\r\n    - 1\r\n  ) * 100\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "(\r\n  (\r\n    multidaq_hv_voltage_volts{\r\n      client_id=\"$detail\"\r\n    }\r\n    /\r\n    avg_over_time(\r\n      multidaq_hv_voltage_volts{\r\n        client_id=\"$detail\"\r\n      }[${__range}] @ end()\r\n    )\r\n    - 1\r\n  ) * 100\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -2286,10 +2794,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 114
+        "y": 127,
+        "w": 12,
+        "h": 8
       },
       "id": 15,
       "options": {
@@ -2313,8 +2821,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  multidaq_hv_current_amperes{\r\n    client_id=~\"$client_id\"\r\n  }\r\n  /\r\n  avg_over_time(\r\n    multidaq_hv_current_amperes{\r\n      client_id=~\"$client_id\"\r\n    }[${__range}] @ end()\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "(\r\n  multidaq_hv_current_amperes{\r\n    client_id=\"$detail\"\r\n  }\r\n  /\r\n  avg_over_time(\r\n    multidaq_hv_current_amperes{\r\n      client_id=\"$detail\"\r\n    }[${__range}] @ end()\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -2500,10 +3008,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 114
+        "y": 127,
+        "w": 12,
+        "h": 8
       },
       "id": 17,
       "options": {
@@ -2527,8 +3035,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  (\r\n    multidaq_hv_current_amperes{\r\n      client_id=~\"$client_id\"\r\n    }\r\n    /\r\n    avg_over_time(\r\n      multidaq_hv_current_amperes{\r\n        client_id=~\"$client_id\"\r\n      }[${__range}] @ end()\r\n    )\r\n    - 1\r\n  ) * 100\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch {{channel}}",
+          "expr": "(\r\n  (\r\n    multidaq_hv_current_amperes{\r\n      client_id=\"$detail\"\r\n    }\r\n    /\r\n    avg_over_time(\r\n      multidaq_hv_current_amperes{\r\n        client_id=\"$detail\"\r\n      }[${__range}] @ end()\r\n    )\r\n    - 1\r\n  ) * 100\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_hv_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"hv\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"hv\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch {{channel}}",
           "range": true,
           "refId": "A"
         }
@@ -2540,14 +3048,15 @@
     {
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 122
+        "y": 135,
+        "w": 24,
+        "h": 1
       },
       "id": 29,
-      "title": "RC",
-      "type": "row"
+      "title": "RC · $detail",
+      "type": "row",
+      "panels": []
     },
     {
       "datasource": {
@@ -2732,10 +3241,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
         "x": 0,
-        "y": 123
+        "y": 136,
+        "w": 24,
+        "h": 8
       },
       "id": 18,
       "options": {
@@ -2760,9 +3269,9 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"20\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"20\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 0",
+          "legendFormat": "Ch 0",
           "range": true,
           "refId": "A"
         },
@@ -2772,9 +3281,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"21\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"21\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 1",
+          "legendFormat": "Ch 1",
           "range": true,
           "refId": "B"
         },
@@ -2784,9 +3293,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"22\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"22\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 2",
+          "legendFormat": "Ch 2",
           "range": true,
           "refId": "C"
         },
@@ -2796,9 +3305,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"23\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"23\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 3",
+          "legendFormat": "Ch 3",
           "range": true,
           "refId": "D"
         },
@@ -2808,9 +3317,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"24\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"24\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 4",
+          "legendFormat": "Ch 4",
           "range": true,
           "refId": "E"
         },
@@ -2820,9 +3329,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"25\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"25\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 5",
+          "legendFormat": "Ch 5",
           "range": true,
           "refId": "F"
         },
@@ -2832,9 +3341,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"26\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"26\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 6",
+          "legendFormat": "Ch 6",
           "range": true,
           "refId": "G"
         }
@@ -2958,10 +3467,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
         "x": 0,
-        "y": 131
+        "y": 144,
+        "w": 24,
+        "h": 8
       },
       "id": 19,
       "options": {
@@ -2985,8 +3494,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"27\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ext Trigger",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"27\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ext Trigger",
           "range": true,
           "refId": "A"
         },
@@ -2996,9 +3505,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"28\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"28\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Auto Trigger",
+          "legendFormat": "Auto Trigger",
           "range": true,
           "refId": "B"
         }
@@ -3182,10 +3691,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
         "x": 0,
-        "y": 139
+        "y": 152,
+        "w": 24,
+        "h": 8
       },
       "id": 20,
       "options": {
@@ -3209,8 +3718,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"32\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
-          "legendFormat": "{{multipmt_id}} Ch 0 Triggered",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"32\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "legendFormat": "Ch 0 Triggered",
           "range": true,
           "refId": "A"
         },
@@ -3220,9 +3729,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"33\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"33\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 1 Triggered",
+          "legendFormat": "Ch 1 Triggered",
           "range": true,
           "refId": "B"
         },
@@ -3232,9 +3741,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"34\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"34\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 2 Triggered",
+          "legendFormat": "Ch 2 Triggered",
           "range": true,
           "refId": "C"
         },
@@ -3244,9 +3753,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"35\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"35\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 3 Triggered",
+          "legendFormat": "Ch 3 Triggered",
           "range": true,
           "refId": "D"
         },
@@ -3256,9 +3765,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"36\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"36\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 4 Triggered",
+          "legendFormat": "Ch 4 Triggered",
           "range": true,
           "refId": "E"
         },
@@ -3268,9 +3777,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"37\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"37\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 5 Triggered",
+          "legendFormat": "Ch 5 Triggered",
           "range": true,
           "refId": "F"
         },
@@ -3280,9 +3789,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=~\"$client_id\",\r\n  register=\"38\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=~\"$client_id\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=~\"$client_id\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=~\"$client_id\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
+          "expr": "multidaq_rc_rate_hertz{\r\n  client_id=\"$detail\",\r\n  register=\"38\"\r\n}\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  (\r\n    time()\r\n    -\r\n    multidaq_rc_sample_timestamp_seconds{client_id=\"$detail\"}\r\n  )\r\n  <\r\n  on(client_id, multipmt_id, batch_id)\r\n  (\r\n    2 *\r\n    multidaq_monitor_stream_interval_seconds{client_id=\"$detail\", section=\"rc\"}\r\n  )\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_monitor_stream_active{\r\n    client_id=\"$detail\",\r\n    section=\"rc\"\r\n  } == 1\r\n)",
           "instant": false,
-          "legendFormat": "{{multipmt_id}} Ch 6 Triggered",
+          "legendFormat": "Ch 6 Triggered",
           "range": true,
           "refId": "G"
         }
@@ -3294,10 +3803,10 @@
     {
       "collapsed": false,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 147
+        "y": 160,
+        "w": 24,
+        "h": 1
       },
       "id": 30,
       "title": "Time Sync",
@@ -3311,7 +3820,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic-by-name"
           },
           "mappings": [
             {
@@ -3343,10 +3852,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 148
+        "y": 161,
+        "w": 12,
+        "h": 8
       },
       "id": 21,
       "options": {
@@ -3375,7 +3884,7 @@
           },
           "editorMode": "builder",
           "expr": "multidaq_time_sync_ok{client_id=~\"$client_id\"}",
-          "legendFormat": "{{multipmt_id}}",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -3392,7 +3901,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -3412,7 +3921,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -3442,18 +3951,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 148
+        "y": 161,
+        "w": 12,
+        "h": 8
       },
       "id": 22,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -3470,7 +3986,7 @@
           },
           "editorMode": "builder",
           "expr": "multidaq_time_sync_rtt_seconds{client_id=~\"$client_id\"}",
-          "legendFormat": "{{multipmt_id}} RTT",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -3487,7 +4003,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -3507,7 +4023,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -3537,18 +4053,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 156
+        "y": 169,
+        "w": 12,
+        "h": 8
       },
       "id": 23,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -3565,7 +4088,7 @@
           },
           "editorMode": "builder",
           "expr": "multidaq_time_sync_uncertainty_seconds{client_id=~\"$client_id\"}",
-          "legendFormat": "{{multipmt_id}} Uncertainty",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -3582,7 +4105,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "palette-classic-by-name"
           },
           "custom": {
             "axisBorderShow": false,
@@ -3602,7 +4125,7 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -3632,18 +4155,25 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 156
+        "y": 169,
+        "w": 12,
+        "h": 8
       },
       "id": 24,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
         },
         "tooltip": {
           "hideZeros": false,
@@ -3660,7 +4190,7 @@
           },
           "editorMode": "builder",
           "expr": "multidaq_time_sync_age_seconds{client_id=~\"$client_id\"}",
-          "legendFormat": "{{multipmt_id}} Age",
+          "legendFormat": "{{multipmt_id}} · {{batch_id}}",
           "range": true,
           "refId": "A"
         }
@@ -3744,6 +4274,30 @@
         "regex": "",
         "regexApplyTo": "value",
         "type": "query"
+      },
+      {
+        "allowCustomValue": true,
+        "current": {},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(multidaq_client_operational{client_id=~\"$client_id\"},client_id)",
+        "includeAll": false,
+        "label": "HV/RC multiPMT",
+        "multi": false,
+        "name": "detail",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values(multidaq_client_operational{client_id=~\"$client_id\"},client_id)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "type": "query",
+        "sort": 1
       }
     ]
   },
