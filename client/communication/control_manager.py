@@ -209,6 +209,43 @@ class ControlPlaneManager:
             self.logger.error(f"Unexpected error while sending message to server: {e}")
             return False
 
+    def _drain_stale_messages(self) -> int:
+        """Discard the messages already received before a new hello (answers to earlier
+        handshake attempts). Returns how many were discarded."""
+        dropped = 0
+        while True:
+            message, _ = self.receive_message(0)
+            if message is None:
+                break
+            dropped += 1
+
+        if dropped:
+            self.logger.info(f"Discarded {dropped} message(s) of earlier handshake attempts")
+
+        return dropped
+
+    def _receive_handshake_reply(self, expected_in_reply_to: str, timeout_ms: int) -> tuple[Optional[ProtocolMessage], str]:
+        """Next message answering expected_in_reply_to, within timeout_ms. Handshake messages
+        answering an earlier attempt are skipped instead of failing this attempt: otherwise the
+        client stays one answer behind the server for ever."""
+        deadline = time.monotonic() + timeout_ms / 1000
+
+        while True:
+            remaining_ms = max(0, int((deadline - time.monotonic()) * 1000))
+            message, reason = self.receive_message(remaining_ms)
+
+            if message is None:
+                return None, reason
+
+            if message.msg_type == MessageType.HANDSHAKE and message.in_reply_to != expected_in_reply_to:
+                self.logger.debug(
+                    f"Ignoring handshake {message.phase!r} answering an earlier attempt "
+                    f"({message.in_reply_to})"
+                )
+                continue
+
+            return message, reason
+
     def handshake_core(self, timeout_ms: int = 20000) -> bool:
         if self.socket is None:
             self.logger.error(
@@ -223,11 +260,15 @@ class ControlPlaneManager:
             status=MessageStatus.OK,
         )
 
+        # Whatever is already waiting can only answer earlier attempts: the hellos sent while the
+        # server was not listening reach it all together and it answers each of them
+        self._drain_stale_messages()
+
         if not self.send_message(message=ping_message):
             self.logger.error("Failed to send Ping response")
             return False
 
-        message, reason = self.receive_message(timeout_ms)
+        message, reason = self._receive_handshake_reply(ping_message.request_id, timeout_ms)
 
         if message is None:
             self.logger.error(
@@ -275,7 +316,7 @@ class ControlPlaneManager:
             self.logger.error("Failed to send Ready response")
             return False
 
-        message, reason = self.receive_message(timeout_ms)
+        message, reason = self._receive_handshake_reply(ready_message.request_id, timeout_ms)
 
         if message is None:
             self.logger.error(
@@ -344,7 +385,7 @@ class ControlPlaneManager:
             self.logger.error("Failed to send client identity to server")
             return False
         
-        message, reason = self.receive_message(timeout_ms)
+        message, reason = self._receive_handshake_reply(identity_message.request_id, timeout_ms)
         
         if message is None:
             self.logger.error(
