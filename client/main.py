@@ -63,6 +63,10 @@ def main() -> int:
 
     try:
         while True:
+            # The safe state of the lost session requests a reconnect when it ends: let it end
+            # first, so that its request is cleared here and does not close the next session
+            control_manager.wait_disconnect_handling()
+
             control_manager.reconnect_requested.clear()
             control_manager.stop_listening.clear()
             control_manager.clear_queues()
