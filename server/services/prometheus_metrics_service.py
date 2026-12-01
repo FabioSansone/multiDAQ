@@ -1106,7 +1106,7 @@ class PrometheusMetricsService:
         client_id: bytes,
     ) -> dict[str, str]:
 
-        client_label = self._client_id_to_string(
+        client_label = self.server_state.get_client_label(
             client_id
         )
 
