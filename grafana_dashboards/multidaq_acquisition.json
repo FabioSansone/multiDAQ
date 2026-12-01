@@ -143,8 +143,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "builder",
-          "expr": "multidaq_acquisition_event_rate_hertz{client_id=\"$client_id\"}",
-          "legendFormat": "Received",
+          "expr": "multidaq_acquisition_event_rate_hertz{client_id=~\"$client_id\"}",
+          "legendFormat": "{{multipmt_id}} Received",
           "range": true,
           "refId": "A"
         },
@@ -154,9 +154,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "builder",
-          "expr": "multidaq_acquisition_valid_event_rate_hertz{client_id=\"$client_id\"}",
+          "expr": "multidaq_acquisition_valid_event_rate_hertz{client_id=~\"$client_id\"}",
           "instant": false,
-          "legendFormat": "Written",
+          "legendFormat": "{{multipmt_id}} Written",
           "range": true,
           "refId": "B"
         }
@@ -254,7 +254,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  100 *\r\n  multidaq_acquisition_valid_event_rate_hertz{\r\n    client_id=\"$client_id\"\r\n  }\r\n  /\r\n  multidaq_acquisition_event_rate_hertz{\r\n    client_id=\"$client_id\"\r\n  }\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_acquisition_event_rate_hertz{\r\n    client_id=\"$client_id\"\r\n  } > 0\r\n)",
+          "expr": "(\r\n  100 *\r\n  multidaq_acquisition_valid_event_rate_hertz{\r\n    client_id=~\"$client_id\"\r\n  }\r\n  /\r\n  multidaq_acquisition_event_rate_hertz{\r\n    client_id=~\"$client_id\"\r\n  }\r\n)\r\nand on(client_id, multipmt_id, batch_id)\r\n(\r\n  multidaq_acquisition_event_rate_hertz{\r\n    client_id=~\"$client_id\"\r\n  } > 0\r\n)",
           "legendFormat": "Valid Events - {{multipmt_id}} ",
           "range": true,
           "refId": "A"
@@ -353,7 +353,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(\r\n  time()\r\n  -\r\n  multidaq_acquisition_metrics_last_update_timestamp_seconds{\r\n    client_id=\"$client_id\"\r\n  }\r\n)\r\nand on()\r\n(\r\n  multidaq_acquisition_active == 1\r\n)",
+          "expr": "(\r\n  time()\r\n  -\r\n  multidaq_acquisition_metrics_last_update_timestamp_seconds{\r\n    client_id=~\"$client_id\"\r\n  }\r\n)\r\nand on()\r\n(\r\n  multidaq_acquisition_active == 1\r\n)",
           "legendFormat": "Update Age - {{multipmt_id}}",
           "range": true,
           "refId": "A"
@@ -452,7 +452,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "multidaq_acquisition_data_rate_bytes_per_second{\r\n  client_id=\"$client_id\"\r\n} / 1024 / 1024",
+          "expr": "multidaq_acquisition_data_rate_bytes_per_second{\r\n  client_id=~\"$client_id\"\r\n} / 1024 / 1024",
           "legendFormat": "Data Rate - {{multipmt_id}}",
           "range": true,
           "refId": "A"
@@ -574,7 +574,7 @@
           "type": "prometheus",
           "uid": "${DS_PROMETHEUS}"
         },
-        "definition": "label_values(multidaq_client_operational{batch_id=\"$batch_id\", multipmt_id=\"$multipmt_id\"},client_id)",
+        "definition": "label_values(multidaq_client_operational{batch_id=~\"$batch_id\", multipmt_id=~\"$multipmt_id\"},client_id)",
         "includeAll": true,
         "label": "Client ID",
         "multi": true,
@@ -582,10 +582,10 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(multidaq_client_operational{batch_id=\"$batch_id\", multipmt_id=\"$multipmt_id\"},client_id)",
+          "query": "label_values(multidaq_client_operational{batch_id=~\"$batch_id\", multipmt_id=~\"$multipmt_id\"},client_id)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "regexApplyTo": "value",
         "type": "query"
@@ -608,7 +608,7 @@
           "query": "label_values(multidaq_client_operational,batch_id)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "regexApplyTo": "value",
         "type": "query"
@@ -620,7 +620,7 @@
           "type": "prometheus",
           "uid": "${DS_PROMETHEUS}"
         },
-        "definition": "label_values(multidaq_client_operational{batch_id=\"$batch_id\"},multipmt_id)",
+        "definition": "label_values(multidaq_client_operational{batch_id=~\"$batch_id\"},multipmt_id)",
         "includeAll": true,
         "label": "multiPMT ID",
         "multi": true,
@@ -628,10 +628,10 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(multidaq_client_operational{batch_id=\"$batch_id\"},multipmt_id)",
+          "query": "label_values(multidaq_client_operational{batch_id=~\"$batch_id\"},multipmt_id)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "regexApplyTo": "value",
         "type": "query"
