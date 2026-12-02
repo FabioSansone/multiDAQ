@@ -360,6 +360,10 @@ class HVService:
             )
         
     
+    def is_running(self) -> bool:
+        """True while the worker thread that executes the HV commands is alive."""
+        return self.worker_thread is not None and self.worker_thread.is_alive()
+
     def start(self) -> None:
         if self.worker_thread and self.worker_thread.is_alive():
             self.logger.warning("HVService already running")
