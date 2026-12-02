@@ -155,7 +155,7 @@ def do_rc(self, args: argparse.Namespace) -> None:
             payload=payload,
         )
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         if reply is None:
             logger.error(f"RC command {command} failed for client {client_name}: {reason}")

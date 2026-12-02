@@ -852,7 +852,7 @@ class ControlPlaneManager:
             except queue.Empty:
                 continue
             
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             payload = message.payload
             
             if message.channel == Channel.HV:

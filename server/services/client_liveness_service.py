@@ -37,7 +37,7 @@ class ClientLivenessService:
     def handle_client_lost(self, client_id: bytes, plane: CommandPlane | str) -> bool:
         """Returns True if the client was registered on `plane` and has been removed."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         try:
             plane = CommandPlane(plane)
@@ -120,7 +120,7 @@ class ClientLivenessService:
         """Returns True if this call found the client on every plane for the first time since its
         last loss. The user is told only when the client had been complete before (a return)."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         try:
             plane = CommandPlane(plane)

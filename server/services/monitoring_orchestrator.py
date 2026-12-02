@@ -149,7 +149,7 @@ class MonitoringOrchestrator:
         configuration_identity: dict,
     ) -> None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         multipmt_id = identity.get("multipmt_id", "—")
         batch_id = identity.get("batch_id", "—")
@@ -1655,9 +1655,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             # ============================================================
             # Initialize metadata once per client/session
@@ -1913,9 +1911,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             # ============================================================
             # Periodic sample streams
@@ -2218,9 +2214,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             streams = (
                 self.monitor_persistence_service
@@ -2371,9 +2365,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             for section in sections:
 
@@ -2436,9 +2428,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             for section in sections:
 
@@ -2529,9 +2519,7 @@ class MonitoringOrchestrator:
 
         for client_id in client_ids:
 
-            client_name = client_id.decode(
-                errors="ignore"
-            )
+            client_name = self.server_state.get_client_label(client_id)
 
             self.poutput(
                 f"\n{client_name}:"

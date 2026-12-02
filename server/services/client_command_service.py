@@ -80,7 +80,7 @@ class ClientCommandService:
             client_id=client_id,
             plane=normalized_plane.value,
         ):
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             self.logger.error(
                 f"Client {client_name} is not available on "
@@ -209,7 +209,7 @@ class ClientCommandService:
         plane: CommandPlane | str = CommandPlane.CONTROL,
         timeout_s: float | None = None,
     ) -> int | None:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_rc_command(
             client_id=client_id,
@@ -249,7 +249,7 @@ class ClientCommandService:
         plane: CommandPlane | str = CommandPlane.CONTROL,
         timeout_s: float | None = None,
     ) -> bool:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_rc_command(
             client_id=client_id,
@@ -286,7 +286,7 @@ class ClientCommandService:
 
     def set_rc_acquisition_registers(self, client_id: bytes, rc_acq_dict: dict, plane: CommandPlane | str = CommandPlane.CONTROL, priority: int | None = None, timeout_s: float | None = None,) -> bool:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
     
         reply, reason = self.send_rc_command(
             client_id=client_id,
@@ -329,7 +329,7 @@ class ClientCommandService:
                                   timeout_s: float | None = None,):
         
         user_serial_map = {}
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         
         reply, reason = self.send_hv_command(
             client_id=client_id,
@@ -373,7 +373,7 @@ class ClientCommandService:
         timeout_s: float | None = None,
     ) -> dict[int, int] | None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_hv_command(
             client_id=client_id,
@@ -426,7 +426,7 @@ class ClientCommandService:
         timeout_s: float | None = None,
     ) -> dict[int, int] | None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_hv_command(
             client_id=client_id,
@@ -479,7 +479,7 @@ class ClientCommandService:
         timeout_s: float | None = None,
     ) -> dict[int, dict[str, int]] | None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_hv_command(
             client_id=client_id,
@@ -535,7 +535,7 @@ class ClientCommandService:
         timeout_s: float | None = None,
     ) -> dict[int, str] | None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_hv_command(
             client_id=client_id,
@@ -611,7 +611,7 @@ class ClientCommandService:
         return {int(key): value for key, value in (values or {}).items()}
 
     def get_multipmt_hardware_configuration(self, client_id: bytes, requested_channels: str | int | list[int] = "all", rc_flag: bool = False, hv_flag: bool = False, power_flag: bool = False, serial_flag: bool = False, plane=CommandPlane.CONTROL, priority: int | None = None, timeout_s: float | None = None) -> dict:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         configuration = {
             "success": False,

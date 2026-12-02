@@ -28,7 +28,7 @@ class ShutdownService:
             return
 
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             sync_reply, reason = self.command_service.send_hv_command(
                 client_id=client_id,

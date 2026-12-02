@@ -22,7 +22,7 @@ class StartupService:
         self.logger.debug("Startup Service initialized")
 
     def _sync_one_client(self, client_id: bytes, mode: str) -> bool:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         pe_thr = None
         acq_info = None
