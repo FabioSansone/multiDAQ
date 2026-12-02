@@ -88,6 +88,11 @@ class AcquisitionService:
                 fixed_bad_channels=fixed_bad_hv,
             )
 
+        # A service created elsewhere (e.g. by the HV monitoring stream) may not run its worker:
+        # the commands below would wait for nothing until their timeout
+        if not runtime.hv_service.is_running():
+            runtime.hv_service.start()
+
         hv = runtime.hv_service.hv
 
         old_fixed = set(hv.getFixedBad())

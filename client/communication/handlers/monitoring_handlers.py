@@ -76,7 +76,10 @@ def handle_sample_start(manager, message) -> None:
         return
 
     if channel == Channel.HV:
-        if not manager.runtime.ensure_hv_service():
+        # The HV stream can be asked before the mode sync (client back on a running server):
+        # monitor_only until the mode sync sets the policy it needs, and the worker must run,
+        # otherwise every HV sample and every later HV command waits for nothing and times out
+        if not manager.runtime.ensure_hv_service(hv_policy="monitor_only"):
             _send_monitoring_reply(
                 manager,
                 message,
@@ -84,6 +87,9 @@ def handle_sample_start(manager, message) -> None:
                 error="HVService unavailable",
             )
             return
+
+        if not manager.runtime.hv_service.is_running():
+            manager.runtime.hv_service.start()
 
     success = sample_service.start_section(
         channel=channel,
