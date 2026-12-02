@@ -1064,7 +1064,7 @@ class AcquisitionService:
         ones that save the triggers are 7 and 8).
         """
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         if type(snapshot_rc19) is not int:
             self.logger.error(f"Cannot prepare RC19 for client {client_name}: no RC19 in the hardware snapshot")

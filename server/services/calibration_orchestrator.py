@@ -47,7 +47,7 @@ class CalibrationOrchestrator:
             return {}
 
         for rejected_client, reason in resolution.rejected_clients.items():
-            client_name = rejected_client.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(rejected_client)
             self.logger.warning(f"Calibration target rejected: client={client_name}, reason={reason}")
             self.poutput(f"Client {client_name} excluded from calibration: {reason}")
 
@@ -130,7 +130,7 @@ class CalibrationOrchestrator:
     def _fail_pedestal_client(self, client_id: bytes, error: str) -> None:
         """Excludes a client from the run; the others go on."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         self.logger.error(f"Pedestal preparation failed for {client_name}: {error}")
 
         if not self.calibration_service.mark_client_failed(client_id=client_id, error=error):
@@ -145,7 +145,7 @@ class CalibrationOrchestrator:
         self.logger.info(f"Pedestal preparation: {len(clients_to_prepare)} client(s) to prepare")
 
         for cid in clients_to_prepare:
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             if self.calibration_engine.stop_requested():
                 self.logger.warning("Stop requested during the pedestal preparation: the remaining clients are not prepared")
@@ -320,7 +320,7 @@ class CalibrationOrchestrator:
         False only if no channel is ready."""
 
         label = calibration_name.upper()
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         effective_channels = self.calibration_service.get_effective_channels(client_id=client_id)
 
         if not effective_channels:
@@ -584,7 +584,7 @@ class CalibrationOrchestrator:
         self.logger.info(f"Polarizer preparation: {len(clients_to_prepare)} client(s) to prepare, voltage={voltage}, threshold={threshold}")
 
         for cid in clients_to_prepare:
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             if self.calibration_engine.stop_requested():
                 self.logger.warning("Stop requested during the polarizer preparation: the remaining clients are not prepared")
@@ -744,7 +744,7 @@ class CalibrationOrchestrator:
         self.logger.info(f"TTP preparation: {len(clients_to_prepare)} client(s) to prepare, hv_mode={hv_mode}")
 
         for cid in clients_to_prepare:
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             if self.calibration_engine.stop_requested():
                 self.logger.warning("Stop requested during the TTP preparation: the remaining clients are not prepared")

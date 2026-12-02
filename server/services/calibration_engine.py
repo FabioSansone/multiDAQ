@@ -390,7 +390,7 @@ class CalibrationEngine:
         overall_success = True
 
         for client_id, session in sessions.items():
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             run_folder = run_folder_clients.get(client_id)
 
             if run_folder is None:
@@ -457,7 +457,7 @@ class CalibrationEngine:
             if self._stop_requested():
                 return False
 
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             cid_session = self.calibration_service.get_session(client_id=cid)
             if cid_session is None:
@@ -495,7 +495,7 @@ class CalibrationEngine:
             if self._stop_requested():
                 return False
 
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             # A failed client has no snapshot, so it will not need a restore: the finalization
             # marks it (mark_restore_not_required works only once the run is finalizing).
@@ -519,7 +519,7 @@ class CalibrationEngine:
             if self._stop_requested():
                 return False
 
-            client_name = cid.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(cid)
 
             # One client at a time: disable_rc_channels returns a single bool, and a client
             # whose RC19 could not be set to 0 must not measure (residual data).
@@ -610,7 +610,7 @@ class CalibrationEngine:
         # from the completed clients, not from the active ones.
         for cid in self.calibration_service.get_active_clients():
             if not self.calibration_service.mark_client_completed(client_id=cid):
-                self.logger.error(f"Client {cid.decode(errors='ignore')} could not be marked as completed: some points are missing")
+                self.logger.error(f"Client {self.server_state.get_client_label(cid)} could not be marked as completed: some points are missing")
 
         completed_clients = self.calibration_service.get_completed_clients()
 
@@ -623,7 +623,7 @@ class CalibrationEngine:
 
 
     def _fail_client(self, client_id: bytes, error: str) -> None:
-        self.logger.error(f"Client {client_id.decode(errors='ignore')}: {error}")
+        self.logger.error(f"Client {self.server_state.get_client_label(client_id)}: {error}")
         self.calibration_service.mark_client_failed(client_id=client_id, error=error)
 
 
@@ -764,7 +764,7 @@ class CalibrationEngine:
                 if not calibration_spec.apply_point(cid, point):
                     self._fail_client(cid, f"apply_point failed at point {point.index}")
             except Exception as exc:
-                self.logger.exception(f"apply_point raised an exception for client {cid.decode(errors='ignore')}")
+                self.logger.exception(f"apply_point raised an exception for client {self.server_state.get_client_label(cid)}")
                 self.calibration_service.mark_client_failed(client_id=cid, error=f"apply_point failed at point {point.index}: {exc}")
 
 
@@ -781,7 +781,7 @@ class CalibrationEngine:
             if self._stop_requested():
                 return
 
-            name = cid.decode(errors="ignore")
+            name = self.server_state.get_client_label(cid)
             effective_channels = self.calibration_service.get_effective_channels(client_id=cid)
 
             try:
@@ -859,7 +859,7 @@ class CalibrationEngine:
             return
 
         for cid in running_clients:
-            name = cid.decode(errors="ignore")
+            name = self.server_state.get_client_label(cid)
 
             try:
                 if scan_loop_outcome == CalibrationLoopOutcome.STOPPED:
@@ -942,7 +942,7 @@ class CalibrationEngine:
         """
 
         for cid in run_clients:
-            name = cid.decode(errors="ignore")
+            name = self.server_state.get_client_label(cid)
 
             try:
                 if not self.acquisition_service.disable_rc_channels(client_ids=[cid]):
@@ -953,7 +953,7 @@ class CalibrationEngine:
         trg_clients_to_reset = list(self._trigger_clients_to_reset)
 
         for cid in trg_clients_to_reset:
-            name = cid.decode(errors="ignore")
+            name = self.server_state.get_client_label(cid)
 
             try:
                 if not self.acquisition_service.configure_acquisition_end_client(client_id=cid):
@@ -976,7 +976,7 @@ class CalibrationEngine:
         power_state_allowed = self.server_state.get_mode() != "test"
 
         for cid in run_clients:
-            name = cid.decode(errors="ignore")
+            name = self.server_state.get_client_label(cid)
 
             try:
                 session = self.calibration_service.get_session(client_id=cid)
@@ -1025,7 +1025,7 @@ class CalibrationEngine:
             self._record_restore_failure_if_missing(cid, session.hardware_snapshot.hv_parameters)
 
     def _record_restore_failure_if_missing(self, client_id: bytes, hv_parameters: dict) -> None:
-        name = client_id.decode(errors="ignore")
+        name = self.server_state.get_client_label(client_id)
 
         try:
             current = self.calibration_service.get_session(client_id=client_id)

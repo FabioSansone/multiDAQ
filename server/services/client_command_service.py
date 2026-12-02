@@ -713,7 +713,7 @@ class ClientCommandService:
         numbering and are empty when the client did not say which ones failed (no
         reply, or an error without detail)."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.send_hv_command(
             client_id=client_id,
