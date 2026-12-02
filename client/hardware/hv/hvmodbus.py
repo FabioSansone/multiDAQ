@@ -488,12 +488,16 @@ class HVModBus:
         discr = int(discr * 1.6890722)
         self._safe_write(addr=0x34, value=discr, slave=slave, desc="write discr")
         
-    def find_feb_address(self, preferred_address: int | None = None):
+    def find_feb_address(self, preferred_address: int | None = None, exclude_addresses=None):
+        """Address of the FEB that answers, trying preferred_address first. exclude_addresses
+        are already assigned to other FEBs: they are never tried, because the FEB answering
+        there is not the one being aligned."""
+        excluded = set(exclude_addresses or ())
         candidates = []
         if preferred_address is not None:
             candidates.append(preferred_address)
         candidates.extend(range(1, self.num_channels + 1))
-        seen = set()
+        seen = set(excluded)
         for addr in candidates:
             if addr in seen:
                 continue

@@ -520,6 +520,7 @@ def command_feb_change_address(
     result = hv_interface.change_feb_address(
         new_address=new_address,
         standard_addr=standard_addr,
+        exclude_addresses=hv_request.payload.get("exclude_addresses"),
     )
 
     status = MessageStatus.OK if result.get("success") else MessageStatus.ERROR
