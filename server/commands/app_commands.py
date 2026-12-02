@@ -123,7 +123,7 @@ def do_reconfigure(self, _) -> None:
     # A client on the control plane only cannot be configured: say so instead of ignoring it
     incomplete = [cid for cid in self.server_state.list_connected_clients() if cid not in common_clients]
     if incomplete:
-        incomplete_names = sorted(cid.decode(errors="ignore") for cid in incomplete)
+        incomplete_names = sorted(self.server_state.get_client_label(cid) for cid in incomplete)
         self.poutput(f"Clients not on the acquisition plane, they cannot be configured yet: {incomplete_names}")
         logger.warning(f"Reconfigure: clients without the acquisition plane skipped: {incomplete_names}")
 
@@ -136,7 +136,7 @@ def do_reconfigure(self, _) -> None:
             logger.warning("Reconfigure: no client connected on both planes")
         return
 
-    names = sorted(cid.decode(errors="ignore") for cid in to_reconfigure)
+    names = sorted(self.server_state.get_client_label(cid) for cid in to_reconfigure)
     self.poutput(f"Reconfiguring {len(names)} client(s) in mode '{self.mode}': {names}")
     logger.info(f"Reconfigure requested for {names} in mode '{self.mode}'")
 
@@ -153,7 +153,7 @@ def do_reconfigure(self, _) -> None:
 
     # configure_clients succeeds when at least one client is ready: tell which ones are not
     operational_now = set(self.server_state.get_operational_clients())
-    still_not_operational = sorted(cid.decode(errors="ignore") for cid in to_reconfigure if cid not in operational_now)
+    still_not_operational = sorted(self.server_state.get_client_label(cid) for cid in to_reconfigure if cid not in operational_now)
 
     if still_not_operational:
         self.poutput(f"Reconfiguration completed, but these clients are still not operational: {still_not_operational}")
@@ -210,7 +210,7 @@ def do_snapshot(self, _) -> None:
     snap = self.server_state.snapshot()
 
     def _decode(client_ids):
-        return [cid.decode(errors="ignore") for cid in client_ids]
+        return [self.server_state.get_client_label(cid) for cid in client_ids]
 
     lines = []
     lines.append("=" * 60)
@@ -238,7 +238,7 @@ def do_snapshot(self, _) -> None:
 
     if snap["client_states"]:
         for client_id, state in snap["client_states"].items():
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             lines.append(f"    {client_name:30s} {state.value}")
     else:
         lines.append("    (no clients registered)")
@@ -409,7 +409,7 @@ def do_force(self, args: argparse.Namespace) -> bool:
                 payload={"channels": "all"},
             )
 
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             if reply is None:
                 logger.error(f"HV sync failed for client {client_name}: {reason}")
@@ -479,7 +479,7 @@ def do_list_clients(self, _) -> None:
     lines.append("=" * 70)
 
     for client_id in client_ids:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         identity = self.server_state.get_identity(client_id) or {}
         state = self.server_state.get_client_state(client_id)
 
@@ -626,7 +626,7 @@ def _run_connect(self, args) -> None:
             logger.error("CONTROL_CONNECTION_SUCCEEDED rejected by FSM")
             return
 
-    decoded_clients = [cid.decode(errors="ignore") for cid in connected]
+    decoded_clients = [self.server_state.get_client_label(cid) for cid in connected]
 
     expected = "" if target_total is None else f"/{target_total}"
     self.poutput(f"Control plane ready with {len(connected)}{expected} client(s).")
@@ -773,7 +773,7 @@ def _run_connect(self, args) -> None:
                 success = self.monitor_stream_service.reconcile_client_streams(client_id=client_id)
 
                 if not success:
-                    client_name = client_id.decode(errors="ignore")
+                    client_name = self.server_state.get_client_label(client_id)
                     logger.warning(
                         f"Monitoring stream reconciliation "
                         f"completed with failures for "
@@ -979,9 +979,7 @@ def _print_sensor_threshold_exceeded_event(
     client_id,
     payload,
 ):
-    client_name = client_id.decode(
-        errors="ignore"
-    )
+    client_name = self.server_state.get_client_label(client_id)
 
     details = payload.get(
         "details",
@@ -1041,9 +1039,7 @@ def _print_sensor_threshold_recovered_event(
     client_id,
     payload,
 ):
-    client_name = client_id.decode(
-        errors="ignore"
-    )
+    client_name = self.server_state.get_client_label(client_id)
 
     details = payload.get(
         "details",
@@ -1078,9 +1074,7 @@ def _print_motion_detected_event(
     client_id,
     payload,
 ):
-    client_name = client_id.decode(
-        errors="ignore"
-    )
+    client_name = self.server_state.get_client_label(client_id)
 
     details = payload.get(
         "details",
@@ -1168,9 +1162,7 @@ def handle_monitoring_event(
 
     else:
 
-        client_name = client_id.decode(
-            errors="ignore"
-        )
+        client_name = self.server_state.get_client_label(client_id)
 
         self.poutput(
             f"\n[INFO] Monitoring event "

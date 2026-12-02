@@ -60,7 +60,7 @@ class MonitoringService:
         reason: str,
     ) -> dict:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.monitoring_manager.server_state.get_client_label(client_id)
 
         if reply is None:
             self.logger.error(
@@ -208,7 +208,7 @@ class MonitoringService:
             }
             
         if not self.ensure_client_synchronized(client_id):
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.monitoring_manager.server_state.get_client_label(client_id)
             self.logger.error(
                 "Cannot start monitoring samples: "
                 f"time synchronization failed for client {client_name}"
@@ -233,7 +233,7 @@ class MonitoringService:
         )
 
         if reply is None:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.monitoring_manager.server_state.get_client_label(client_id)
 
             self.logger.error(
                 f"Failed to start {section.value} samples "
@@ -287,7 +287,7 @@ class MonitoringService:
         )
 
         if reply is None:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.monitoring_manager.server_state.get_client_label(client_id)
 
             self.logger.error(
                 f"Failed to stop {section.value} samples "

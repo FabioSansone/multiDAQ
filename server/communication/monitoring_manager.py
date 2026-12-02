@@ -593,7 +593,7 @@ class MonitoringPlaneManager:
         message: ProtocolMessage,
     ) -> None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         payload = message.payload or {}
 
         event = payload.get("event")
@@ -691,9 +691,7 @@ class MonitoringPlaneManager:
                     continue
 
 
-                client_name = client_id.decode(
-                    errors="ignore"
-                )
+                client_name = self.server_state.get_client_label(client_id)
 
                 payload = message.payload or {}
                 event = payload.get(
@@ -764,7 +762,7 @@ class MonitoringPlaneManager:
 
     def _handle_sample(self, client_id: bytes, message: ProtocolMessage) -> None:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         payload = message.payload or {}
 
         sequence = payload.get("sequence")

@@ -205,7 +205,7 @@ class AcquisitionService:
         A channel without a matching calibration, excluded for calibration, or without
         a threshold, is not in the result."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         calibration_by_channel, error = self._load_calibration_by_channel(client_id, serial_by_channel)
 
@@ -252,7 +252,7 @@ class AcquisitionService:
         if all(value is None for value in requested):
             return None, {}, None   # nessun override richiesto: comportamento invariato, usa i default già mandati
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         excluded: dict[int, str] = {}
         threshold_by_channel: dict[int, float] = {}
@@ -369,7 +369,7 @@ class AcquisitionService:
         - previous: {channel: {"voltage", "threshold"}} the channels that were really
           changed had before, to put them back after the run."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         reply, reason = self.command_service.send_hv_command(
             client_id=client_id,
@@ -428,7 +428,7 @@ class AcquisitionService:
         (previous, user numbering). Returns (restored, not_restored) channels: the client
         has already marked BAD the ones that failed."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         if not previous:
             return [], []
@@ -485,7 +485,7 @@ class AcquisitionService:
         return parser.set_fixed_bad_channels(channels)
 
     def build_multipmt_configuration(self, client_id: bytes, pe_thr: int | float) -> dict[int, dict[str, float]] | None:
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         configuration_identity = self.server_state.get_configuration_identity(client_id)
                 
         if configuration_identity is None:
@@ -578,7 +578,7 @@ class AcquisitionService:
     
     def recheck_calibration(self, client_id: bytes) -> bool:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         if self.server_state.get_mode() != "multipmt":
             self.logger.error("recheck_calibration is only meaningful in multipmt mode")
@@ -998,7 +998,7 @@ class AcquisitionService:
 
     def configure_acquisition_client(self, client_id: bytes, trigger_config: TriggerConfiguration, effective_channels: list[int],) -> bool:
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         register_configuration = self._build_trigger_registers(
             trigger_config=trigger_config,
@@ -1052,7 +1052,7 @@ class AcquisitionService:
 
     def configure_acquisition_end_client(self, client_id: bytes,) -> bool:
     
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         register_configuration = {
             "reg15": {
@@ -1270,7 +1270,7 @@ class AcquisitionService:
         `numeric_id` is resolved before the session: the control-plane loss forgets the
         identity of the client. Returns True if the file has been closed."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         if numeric_id is None:
             self.logger.error(f"Lost client {client_name}: unknown numeric id, cannot close its file")
@@ -1307,7 +1307,7 @@ class AcquisitionService:
             ok = self._run_client_step("File close", lambda cid: self.close_file_for_client(client_id=cid), client_id)
 
             if not ok:
-                client_name = client_id.decode(errors="ignore")
+                client_name = self.server_state.get_client_label(client_id)
                 self.logger.warning(f"Failed to close file for client {client_name}")
 
             results[client_id] = ok
@@ -1601,7 +1601,7 @@ class AcquisitionService:
         metadata_by_client = {}
 
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             multipmt_configuration = self.command_service.get_multipmt_hardware_configuration(
                 client_id=client_id,
                 requested_channels="all",
@@ -1650,7 +1650,8 @@ class AcquisitionService:
                     if acq_type_param is not None
                     else ""
                 ),
-                "client_id": client_name,
+                # Data, not a message: the run metadata keep the routing identity mpmt-<MAC>
+                "client_id": client_id.decode("utf-8", errors="ignore"),
                 "multipmt_id": configuration_identity.get("multipmt_id") or "",
                 "batch_id": configuration_identity.get("batch_id") or "",
                 "run_id": run_id if run_id is not None else "",
@@ -1700,7 +1701,7 @@ class AcquisitionService:
     def flush_client(self, client_id: bytes) -> bool:
         """Stop confirmed producer and reset DMA/FIFOs."""
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         plane = CommandPlane.ACQUISITION
 
         reset_mask = 1 << 3
@@ -1867,7 +1868,7 @@ class AcquisitionService:
         overall_success = True
 
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             ok = self.command_service.write_rc_register(
                 client_id=client_id, address=19, value=0, plane=CommandPlane.ACQUISITION,
@@ -1947,7 +1948,7 @@ class AcquisitionService:
         if plane == CommandPlane.MONITORING:
             return
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         with self._session_lock:
             if client_id not in self._session_clients:

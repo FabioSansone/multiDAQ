@@ -152,7 +152,7 @@ class AcquisitionOrchestrator:
                     continue
 
                 self.poutput(
-                    f"Client {client_id.decode(errors='ignore')}: HV channels ready for acquisition: "
+                    f"Client {self.server_state.get_client_label(client_id)}: HV channels ready for acquisition: "
                     f"{selection.channels}"
                 )
                 channels_by_client[client_id] = selection.channels
@@ -177,7 +177,7 @@ class AcquisitionOrchestrator:
         # applied in test mode: the HV policy of the client allows setting the
         # parameters there, while powering the channels remains forbidden.
         for client_id in list(channels_by_client):
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             channels = channels_by_client[client_id]
 
             hv_override, override_excluded, override_error = self.acquisition_service.resolve_hv_overrides(
@@ -350,7 +350,7 @@ class AcquisitionOrchestrator:
             self.poutput(note)
 
     def _drop_client(self, client_id: bytes, step: str, reason: str) -> None:
-        message = f"Client {client_id.decode(errors='ignore')}: removed from the acquisition at step '{step}': {reason}."
+        message = f"Client {self.server_state.get_client_label(client_id)}: removed from the acquisition at step '{step}': {reason}."
         self.logger.warning(message)
         self.poutput(message)
 
@@ -359,7 +359,7 @@ class AcquisitionOrchestrator:
 
         if removed:
             message = (
-                f"Client {client_id.decode(errors='ignore')}: channels {removed} excluded "
+                f"Client {self.server_state.get_client_label(client_id)}: channels {removed} excluded "
                 f"at step '{step}': {reason}."
             )
             self.logger.warning(message)
@@ -379,7 +379,7 @@ class AcquisitionOrchestrator:
                 continue
 
             previous = hv_previous.pop(client_id)
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             self.poutput(f"Client {client_name}: restoring voltage/threshold on channels {sorted(previous)}.")
 
@@ -424,7 +424,7 @@ class AcquisitionOrchestrator:
                 self.poutput("Acquisition finalized.")
 
             for client_id in result.failed_clients:
-                client_name = client_id.decode(errors="ignore")
+                client_name = self.server_state.get_client_label(client_id)
                 self.poutput(f"Client {client_name}: acquisition failed ({result.clients[client_id].error}).")
 
             if not success:
@@ -458,7 +458,7 @@ class AcquisitionOrchestrator:
             for client_id in unrestored:
                 self.server_state.remove_operational_client(client_id)
                 self.poutput(
-                    f"Client {client_id.decode(errors='ignore')}: voltage/threshold could not be restored "
+                    f"Client {self.server_state.get_client_label(client_id)}: voltage/threshold could not be restored "
                     "on any channel; the client is excluded from the next acquisitions."
                 )
 

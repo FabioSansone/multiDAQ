@@ -106,7 +106,7 @@ class ChannelSelectionService:
         channel selection is used as fallback.
         """
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
         notes: list[str] = []
 
         try:
@@ -255,7 +255,7 @@ class ChannelSelectionService:
         selection_by_client: dict[bytes, ChannelSelection] = {}
 
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             notes: list[str] = []
             selection_by_client[client_id] = ChannelSelection([], notes)
 

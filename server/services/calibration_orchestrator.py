@@ -49,7 +49,7 @@ class CalibrationOrchestrator:
         channels_by_client: dict[bytes, list[int]] = {}
 
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
 
             selection = self.channel_selection_service.get_test_rc_channels(
                 client_id=client_id, requested_channels=args.channels, plane=CommandPlane.ACQUISITION
@@ -79,7 +79,7 @@ class CalibrationOrchestrator:
     def _set_ttp_register(self, client_ids: list[bytes], ttp_value: int) -> list[bytes]:
         ready_clients = []
         for client_id in client_ids:
-            client_name = client_id.decode(errors="ignore")
+            client_name = self.server_state.get_client_label(client_id)
             ok = self.command_service.write_rc_register(
                 client_id=client_id, address=10, value=ttp_value, plane=CommandPlane.ACQUISITION
             )
@@ -235,7 +235,7 @@ class CalibrationOrchestrator:
             self.poutput(f"No connected client found for multipmt_id={args.multipmt_id}")
             return
 
-        client_name = client_id.decode(errors="ignore")
+        client_name = self.server_state.get_client_label(client_id)
 
         ok = self.acquisition_service.recheck_calibration(client_id=client_id)
 

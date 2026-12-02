@@ -326,7 +326,7 @@ class Server(cmd2.Cmd):
             return
 
         self.poutput(
-            f"Client {client_id.decode(errors='ignore')}: the monitoring streams could not be started again "
+            f"Client {self.server_state.get_client_label(client_id)}: the monitoring streams could not be started again "
             "after it came back. Start the monitoring again (for example 'monitor save start')."
         )
 

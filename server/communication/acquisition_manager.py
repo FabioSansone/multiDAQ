@@ -579,7 +579,7 @@ class AcquisitionPlaneManager:
                 continue
 
             try:
-                client_name = client_id.decode(errors="ignore")
+                client_name = self.server_state.get_client_label(client_id)
                 payload = message.payload or {}
 
                 event = payload.get("event", "unknown_event")

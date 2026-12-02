@@ -23,7 +23,8 @@ class WebControlPanel:
         self.lock = threading.RLock()
 
     def _client_name(self, client_id: bytes) -> str:
-        return client_id.decode(errors="ignore")
+        # <multipmt_id>-<batch_id>-<MAC suffix> once the server knows the identity, else mpmt-<MAC>
+        return self.server.server_state.get_client_label(client_id)
 
     def _json_error(self, message: str, status_code: int = 400):
         response = jsonify({"ok": False, "error": message})
