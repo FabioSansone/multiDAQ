@@ -5,6 +5,7 @@ from server.utils.logger import get_logger
 from server.core.server_state import command_guard, ServerFSM
 from server.utils.channels import hv_to_user_channels, normalize_user_channels
 from server.utils.client_targets import (
+    add_target_arguments,
     parse_comma_separated_strings as _parse_comma_separated_strings,
     resolve_targets as _resolve_hv_targets,
 )
@@ -201,6 +202,11 @@ threshold_parser.add_argument(
 )
 
 
+# on, off and set_common voltage/threshold can be limited to some clients, as the other hv
+# subcommands, rc and acquisition start
+for _hv_subparser in (on_parser, off_parser, voltage_parser, threshold_parser):
+    add_target_arguments(_hv_subparser)
+
 set_serial_parser = hv_subparsers.add_parser("set_serial")
 set_serial_subparsers = set_serial_parser.add_subparsers(
     dest="parameter",
@@ -217,7 +223,8 @@ pmt_parser.add_argument("--multipmt_ids", type=str, default=None, help='Comma se
 @cmd2.with_category("HV Commands")
 @command_guard([ServerFSM.READY, ServerFSM.CONNECTED, ServerFSM.ERROR])
 def do_hv(self, args: argparse.Namespace) -> None:
-    """HV commands: hv on, hv off, hv set_common voltage, hv set_common threshold."""
+    """HV commands: hv on, hv off, hv set_common voltage, hv set_common threshold, ...
+    Every subcommand can be limited to some clients with --client_ids, --batch_ids or --multipmt_ids."""
 
     current_state = self.server_state.get_server_state()
     allowed_states = COMMAND_FSM_MAP[args.command_group]
@@ -343,6 +350,13 @@ def do_hv(self, args: argparse.Namespace) -> None:
     else:
         self.poutput(f"Unknown HV command group: {args.command_group}")
         return
+
+    if args.command_group in ("on", "off", "set_common"):
+        label = "hv " + args.command_group + (f" {args.parameter}" if args.command_group == "set_common" else "")
+        resolved = _resolve_hv_targets(self, args, client_ids, label)
+        if resolved is None:
+            return
+        target_client_ids = resolved
 
     try:
         if "channels" in payload:
