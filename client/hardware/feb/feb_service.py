@@ -382,6 +382,11 @@ class FEBService:
                     ),
                 }
 
+        # HV addresses already taken by other FEBs: those of the OK channels outside this command
+        # and those assigned during it. The search for the next FEB skips them, otherwise the FEB
+        # already sitting there answers first and would be taken for the one being aligned.
+        assigned_addresses = set(hv.getOkChannels()) - {ch + 1 for ch in channel_list}
+
         for ch in channel_list:
             hv_ch = ch + 1
 
@@ -435,6 +440,7 @@ class FEBService:
                 payload={
                     "channel_index": ch,
                     "standard_addr": standard_addr,
+                    "exclude_addresses": sorted(assigned_addresses - {hv_ch}),
                 },
                 timeout_s=90.0,
             ):
@@ -446,6 +452,7 @@ class FEBService:
                 continue
 
             successful_channels.append(ch)
+            assigned_addresses.add(hv_ch)
 
             hv.moveToOk(hv_ch)
             hv.moveToOff(hv_ch)

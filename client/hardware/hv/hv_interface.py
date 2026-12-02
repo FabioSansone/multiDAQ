@@ -1623,13 +1623,20 @@ class HV:
         self,
         new_address: int,
         standard_addr: int | None = None,
+        exclude_addresses: list[int] | None = None,
     ) -> dict:
         try:
             self.hv.reset_connection()
             time.sleep(2.0)
 
+            # Addresses already assigned to other FEBs are not searched again
+            excluded = sorted(set(exclude_addresses or ()) - {new_address})
+            if excluded:
+                self.logger.info(f"FEB address search for HV channel {new_address}: skipping assigned addresses {excluded}")
+
             old_address = self.hv.find_feb_address(
                 preferred_address=standard_addr or new_address,
+                exclude_addresses=excluded,
             )
 
             if old_address is None:
@@ -1637,7 +1644,7 @@ class HV:
                     "success": False,
                     "old_address": None,
                     "new_address": new_address,
-                    "error": "No FEB found in Modbus scan",
+                    "error": "No FEB found in Modbus scan" + (f" (assigned addresses {excluded} not searched)" if excluded else ""),
                 }
 
             if old_address == new_address:
