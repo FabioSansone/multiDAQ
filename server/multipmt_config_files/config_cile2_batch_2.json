@@ -6,20 +6,20 @@
     "fixed_bad_channels": []
   },
   "serials": {
-    "updated_at": "2026-11-21T13:32:37.227931+00:00",
+    "updated_at": "2026-12-04T00:00:00+00:00",
     "data": {
-      "0": "KM81375",
-      "1": "KM81340",
-      "2": "KM81381",
+      "0": "KM81342",
+      "1": "KM81375",
+      "2": "KM81337",
       "3": "KM81339",
-      "4": "KM81337",
-      "5": "KM81327",
-      "6": "KM81342"
+      "4": "KM81327",
+      "5": "KM81340",
+      "6": "KM81381"
     },
     "metadata": {
       "multipmt_id": "cile2",
       "batch_id": "batch_2",
-      "source": "manual entry (placeholder) -- to be produced by analysis framework"
+      "source": "channel of each PMT in the 2025 calibration data: thresholds and voltages of the 2025-04-04 equal-gain run (cut 16 ADC) matched to the per-PMT settings sheet"
     }
   },
   "pedestal": {
