@@ -4,6 +4,13 @@ import cmd2
 from server.utils.logger import get_logger
 from server.core.server_state import command_guard, ServerFSM, ServerFSMEvent
 from server.utils.client_targets import add_target_arguments, resolve_targets
+from server.services.acquisition_service import (
+    COINC_WINDOW_DEFAULT_NS,
+    COINC_WINDOW_MAX_NS,
+    COINC_WINDOW_REG15_MASK,
+    coincidence_window_field,
+    coincidence_window_ns,
+)
 
 
 logger = get_logger("rc_commands")
@@ -46,6 +53,18 @@ program_parser.add_argument("--firmware", type=str, default=None,
 program_parser.add_argument("--port", type=str, default="/dev/ttyPS1", help="UART port used by stm32flash on the client")
 program_parser.add_argument("--standard-addr", type=int, default=None, help="Optional default FEB Modbus address after flashing")
 
+coinc_window_parser = rc_subparsers.add_parser(
+    "coinc_window",
+    help="Read or set the auto-trigger coincidence window (RC register 15, bits 15..9)",
+)
+coinc_window_parser.add_argument(
+    "window_ns", type=int, nargs="?", default=None,
+    help=(
+        f"Coincidence window in ns, multiple of 5, up to {COINC_WINDOW_MAX_NS}; "
+        f"0 = firmware default ({COINC_WINDOW_DEFAULT_NS} ns). Omit it to read the current value."
+    ),
+)
+
 align_parser = rc_subparsers.add_parser("align_hv",
                                         help="Set the HV address of each FEB to its RC channel + 1, without flashing the firmware")
 align_parser.add_argument("--channels", type=str, default="all",
@@ -71,7 +90,8 @@ COMMAND_FSM_MAP = {
     "write": {ServerFSM.READY, ServerFSM.CONNECTED, ServerFSM.ERROR},
     "program_feb": {ServerFSM.READY, ServerFSM.CONNECTED},
     "align_hv": {ServerFSM.READY, ServerFSM.CONNECTED},
-    "get_rc_acq": {ServerFSM.READY, ServerFSM.CONNECTED, ServerFSM.ERROR, ServerFSM.ACQUIRING, *CALIBRATION_STATES}
+    "get_rc_acq": {ServerFSM.READY, ServerFSM.CONNECTED, ServerFSM.ERROR, ServerFSM.ACQUIRING, *CALIBRATION_STATES},
+    "coinc_window": {ServerFSM.READY, ServerFSM.CONNECTED, ServerFSM.ERROR},
 }
 
 COMMAND_MAP = {
@@ -82,7 +102,8 @@ COMMAND_MAP = {
     "write": "rc_write_register",
     "program_feb": "feb_program",
     "align_hv": "feb_program",
-    "get_rc_acq": "rc_read_acq_registers"
+    "get_rc_acq": "rc_read_acq_registers",
+    "coinc_window": "set_rc_acq",   # "rc_read_register" when only reading
 }
 
 
@@ -93,6 +114,14 @@ def do_rc(self, args: argparse.Namespace) -> None:
     """RunControl commands."""
 
     command = COMMAND_MAP[args.parameter]
+
+    if args.parameter == "coinc_window" and args.window_ns is not None:
+        if coincidence_window_field(args.window_ns) is None:
+            self.poutput(
+                f"Invalid coincidence window {args.window_ns} ns: it must be a multiple of 5 "
+                f"between 0 (firmware default, {COINC_WINDOW_DEFAULT_NS} ns) and {COINC_WINDOW_MAX_NS} ns."
+            )
+            return
 
     current_state = self.server_state.get_server_state()
     allowed_states = COMMAND_FSM_MAP[args.parameter]
@@ -144,6 +173,22 @@ def do_rc(self, args: argparse.Namespace) -> None:
     
     elif args.parameter == "get_rc_acq":
         payload = {"rc_acq_registers": [0,1,10,15,16,18,19,31,39]}
+
+    elif args.parameter == "coinc_window":
+        if args.window_ns is None:
+            command = "rc_read_register"
+            payload = {"address": 15}
+        else:
+            # Read-modify-write of only the window bits of register 15 (the client keeps the others)
+            payload = {
+                "rc_acq_dict": {
+                    "reg15": {
+                        "mask": COINC_WINDOW_REG15_MASK,
+                        "value": coincidence_window_field(args.window_ns),
+                    },
+                    "registers": {},
+                }
+            }
 
     else:
         payload = {"channels": args.channels}
@@ -209,6 +254,33 @@ def do_rc(self, args: argparse.Namespace) -> None:
             self.poutput(f"Client {client_name}: register {address} written with value {value}")
             continue
         
+        if args.parameter == "coinc_window":
+            if status != "ok":
+                logger.error(f"RC coinc_window failed for client {client_name}: {error}")
+                self.poutput(f"Client {client_name}: failed to access the coincidence window (register 15).")
+                if error:
+                    self.poutput(f"Client {client_name}: error: {error}")
+                continue
+
+            if args.window_ns is None:
+                reg15 = result.get("value")
+            else:
+                reg15 = result.get("register_results", {}).get(15, {}).get("written_value")
+                if reg15 is None:   # results keyed by string after JSON transport
+                    reg15 = result.get("register_results", {}).get("15", {}).get("written_value")
+
+            if reg15 is None:
+                self.poutput(f"Client {client_name}: register 15 value not returned.")
+                continue
+
+            action = "is" if args.window_ns is None else "set to"
+            default = " (firmware default)" if (reg15 & COINC_WINDOW_REG15_MASK) == 0 else ""
+            self.poutput(
+                f"Client {client_name}: auto-trigger coincidence window {action} "
+                f"{coincidence_window_ns(reg15)} ns{default} (register 15 = {reg15})"
+            )
+            continue
+
         if args.parameter == "get_rc_acq":
             if status != "ok":
                 logger.error(f"RC get_rc_acq failed for client {client_name}: {error}")
@@ -227,6 +299,8 @@ def do_rc(self, args: argparse.Namespace) -> None:
             for address in sorted(normalized_values.keys()):
                 value = normalized_values[address]
                 value_str = str(value) if value is not None else "READ FAILED"
+                if address == 15 and value is not None:
+                    value_str += f"  (auto-trigger coincidence window {coincidence_window_ns(value)} ns)"
                 lines.append(f"  reg {address:>2} = {value_str}")
 
             self.poutput("\n".join(lines))

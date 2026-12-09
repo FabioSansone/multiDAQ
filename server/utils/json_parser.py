@@ -280,8 +280,34 @@ class JsonParser:
             }
 
         return ch_config
-    
-    
+
+
+    def load_ttp(self) -> int | None:
+        """Time-to-peak of the multiPMT (RC register 10): the delay, in 240 MHz clock cycles
+        after the trigger, at which the firmware samples the pulse amplitude ("Energy").
+        The calibration (SPE, PE_ADC, threshold m and q) holds only for this value.
+        None when the config has no "ttp" section or the value is invalid."""
+        if self.config_file is None:
+            self.logger.error("Cannot load TTP: config file not loaded")
+            return None
+
+        section = self.config_file.get("ttp")
+        if section is None:
+            return None
+
+        try:
+            value = section["data"]["value"]
+        except (KeyError, TypeError):
+            self.logger.error("Invalid config file structure: missing ttp/data/value")
+            return None
+
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < 2**11:
+            self.logger.error(f"Invalid TTP value in config file: {value!r} (expected an integer in 0..2047)")
+            return None
+
+        return value
+
+
     def get_json_serial_channel_map(self, ) -> dict[int, str]:
         if self.config_file is None:
             self.logger.error("Cannot load PE data: config file not loaded")

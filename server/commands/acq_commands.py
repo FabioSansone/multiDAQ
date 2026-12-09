@@ -185,6 +185,20 @@ external_trigger_parser.add_argument(
 )
 
 
+def _add_coincidence_window_argument(parser) -> None:
+    parser.add_argument(
+        "--coinc-window-ns",
+        type=int,
+        default=None,
+        help=(
+            "Auto-trigger coincidence window in ns: the channels that fire within this "
+            "time from the first one are counted for the multiplicity. "
+            "The hardware resolution is 5 ns, maximum 635 ns; 0 = firmware default (30 ns). "
+            "If omitted, the value already in the RC (see 'rc coinc_window') is kept."
+        ),
+    )
+
+
 ################
 # AUTO TRIGGER #
 ################
@@ -246,6 +260,8 @@ majority_parser.add_argument(
     ),
 )
 
+_add_coincidence_window_argument(majority_parser)
+
 majority_parser.add_argument(
     "--save-external",
     action="store_true",
@@ -298,6 +314,8 @@ exact_parser.add_argument(
         "Default: 800 ns."
     ),
 )
+
+_add_coincidence_window_argument(exact_parser)
 
 exact_parser.add_argument(
     "--save-external",
