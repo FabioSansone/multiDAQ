@@ -23,6 +23,26 @@ TRIGGER_REG15_MASK = (
     | (1 << 8) # polarity
 )
 
+# Register 15, bits 15..9: auto-trigger coincidence window, in 5 ns clock cycles
+# (firmware trigger_out_generation; 0 = firmware default, 6 cycles = 30 ns).
+COINC_WINDOW_REG15_SHIFT = 9
+COINC_WINDOW_REG15_MASK = 0x7F << COINC_WINDOW_REG15_SHIFT
+COINC_WINDOW_DEFAULT_NS = 30
+COINC_WINDOW_MAX_NS = 0x7F * 5
+
+
+def coincidence_window_field(window_ns: int) -> int | None:
+    """Register-15 bits of an auto-trigger coincidence window (0 ns = firmware default), None if invalid."""
+    if window_ns < 0 or window_ns > COINC_WINDOW_MAX_NS or window_ns % 5 != 0:
+        return None
+    return (window_ns // 5) << COINC_WINDOW_REG15_SHIFT
+
+
+def coincidence_window_ns(reg15_value: int) -> int:
+    """Auto-trigger coincidence window (ns) programmed in register 15."""
+    cycles = (reg15_value & COINC_WINDOW_REG15_MASK) >> COINC_WINDOW_REG15_SHIFT
+    return cycles * 5 if cycles else COINC_WINDOW_DEFAULT_NS
+
 @dataclass
 class TriggerConfiguration:
 
@@ -37,6 +57,7 @@ class TriggerConfiguration:
     auto_logic: str | None = None #None, majority, exact
     multiplicity: int | None = None #for majority auto logic
     auto_channels: list[int] | None = None #for exact auto logic
+    coincidence_window_ns: int | None = None #auto logic; None = keep the value in register 15
 
     save_external: bool = False
     save_auto: bool = False
@@ -444,6 +465,28 @@ class AcquisitionService:
 
         return restored, not_restored
 
+    def get_detector_ttp(self, client_id: bytes) -> int | None:
+        """Time-to-peak (RC register 10) of the detector of the client, from its JSON
+        config on the server. None when the config has no TTP or cannot be read."""
+
+        configuration_identity = self.server_state.get_configuration_identity(client_id)
+
+        if configuration_identity is None:
+            return None
+
+        multipmt_id = configuration_identity.get("multipmt_id")
+        batch_id = configuration_identity.get("batch_id")
+
+        if not multipmt_id or not batch_id:
+            return None
+
+        parser = JsonParser(multipmt_id=multipmt_id, batch_id=batch_id)
+
+        if parser.config_file is None:
+            return None
+
+        return parser.load_ttp()
+
     def get_detector_fixed_bad_channels(self, client_id: bytes) -> list[int] | None:
         """Canali fixed-bad (numerazione logica 0..6) del rivelatore associato
         alla configurazione del client, letti dal JSON sul server."""
@@ -685,6 +728,16 @@ class AcquisitionService:
             self.logger.error(f"Unsupported auto-trigger logic: {auto_logic}")
             return None
 
+        coinc_window_ns = getattr(args, "coinc_window_ns", None)
+
+        if coinc_window_ns is not None and coincidence_window_field(coinc_window_ns) is None:
+            self.logger.error(
+                f"Auto-trigger coincidence window must be a multiple of 5 ns between 0 "
+                f"(firmware default, {COINC_WINDOW_DEFAULT_NS} ns) and {COINC_WINDOW_MAX_NS} ns, "
+                f"got {coinc_window_ns}"
+            )
+            return None
+
         if (auto_logic == "majority"):
             multiplicity = args.multiplicity
 
@@ -705,6 +758,7 @@ class AcquisitionService:
                 auto_logic="majority",
                 multiplicity=multiplicity,
                 auto_channels=None,
+                coincidence_window_ns=coinc_window_ns,
                 save_external=args.save_external,
                 save_auto=True,
             )
@@ -750,6 +804,7 @@ class AcquisitionService:
             auto_logic="exact",
             multiplicity=None,
             auto_channels=auto_channels,
+            coincidence_window_ns=coinc_window_ns,
             save_external=args.save_external,
             save_auto=True,
         )
@@ -972,9 +1027,19 @@ class AcquisitionService:
             reg39_value |= 1 << 7
             reg39_value |= 1 << 8
 
+        #
+        # Register 15, bits 15..9: auto-trigger coincidence window. Written only when it is
+        # given, otherwise the value already in the register (e.g. from "rc coinc_window") is kept.
+        #
+        reg15_mask = TRIGGER_REG15_MASK
+
+        if trigger_config.mode == "auto" and trigger_config.coincidence_window_ns is not None:
+            reg15_mask |= COINC_WINDOW_REG15_MASK
+            reg15_value |= coincidence_window_field(trigger_config.coincidence_window_ns)
+
         register_configuration = {
             "reg15": {
-                "mask": TRIGGER_REG15_MASK,
+                "mask": reg15_mask,
                 "value": reg15_value,
             },
             "registers": {
@@ -1036,6 +1101,24 @@ class AcquisitionService:
                 f"for client {client_name}"
             )
             return False
+
+        # Time-to-peak (RC register 10): the calibration in ADC holds only for the TTP it was
+        # taken with, so the value of the config is written at every start. A TTP scan writes
+        # its own values after this.
+        ttp = self.get_detector_ttp(client_id)
+
+        if ttp is None:
+            self.logger.warning(
+                f"Client {client_name}: no TTP in the detector config, "
+                "RC register 10 left at its current value"
+            )
+        elif not self.command_service.write_rc_register(
+            client_id=client_id, address=10, value=ttp, plane=CommandPlane.ACQUISITION,
+        ):
+            self.logger.error(f"Client {client_name}: failed to write TTP register 10 = {ttp}")
+            return False
+        else:
+            self.logger.info(f"Client {client_name}: RC register 10 (TTP) set to {ttp} from the detector config")
 
         with self._session_lock:
             self._prepared_rc19[client_id] = intended_rc19

@@ -416,5 +416,16 @@
         "6": 1264.8415097414618
       }
     }
+  },
+  "ttp": {
+    "updated_at": "2026-12-04T00:00:00+00:00",
+    "data": {
+      "value": 65
+    },
+    "metadata": {
+      "multipmt_id": "cile2",
+      "batch_id": "batch_2",
+      "source": "time-to-peak of the batch_4 TTP scans (2026-04-26), to be verified on batch_2; with register 10 = 24 the Energy was about 0.4 times the calibrated scale"
+    }
   }
 }

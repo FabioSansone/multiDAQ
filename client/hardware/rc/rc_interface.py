@@ -15,7 +15,8 @@ ACQ_REGISTER_WRITE_ORDER = [16, 18, 31, 39, 19]
 
 TRIGGER_REG15_ALLOWED_MASK = (
     (1 << 1) | (1 << 4) | (1 << 7) | (1 << 8)
-)  # deve combaciare con TRIGGER_REG15_MASK lato server (acquisition_service.py)
+    | (0x7F << 9)  # bit 15..9: finestra di coincidenza dell'auto-trigger (COINC_WINDOW_REG15_MASK)
+)  # deve combaciare con TRIGGER_REG15_MASK | COINC_WINDOW_REG15_MASK lato server (acquisition_service.py)
 
 RC_REG15_TRIGGERED_RATE_ENABLE_BIT = 1 << 1
 
