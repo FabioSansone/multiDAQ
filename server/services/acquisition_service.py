@@ -1788,7 +1788,8 @@ class AcquisitionService:
         plane = CommandPlane.ACQUISITION
 
         reset_mask = 1 << 3
-        writable_mask = 0x1BF
+        # Bits 8..0 without 6 (read-only), plus the coincidence window (15..9): the reset keeps it.
+        writable_mask = 0x1BF | COINC_WINDOW_REG15_MASK
 
         rc19 = self.command_service.read_rc_register(
             client_id=client_id,
