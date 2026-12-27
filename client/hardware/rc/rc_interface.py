@@ -20,7 +20,8 @@ TRIGGER_REG15_ALLOWED_MASK = (
 
 RC_REG15_TRIGGERED_RATE_ENABLE_BIT = 1 << 1
 
-RC_REG31_MODE_BIT = 1 << 7      # 1 = exact combination, 0 = majority
+RC_REG31_MODE_BIT = 1 << 7      # 1 = exact combination
+RC_REG31_ATLEAST_BIT = 1 << 8   # 1 = at least the selected channels; both 0 = majority
 RC_REG31_CHANNEL_MASK = 0x7F    # bits 0-6, one-hot
 
 RC_HARDWARE_SNAPSHOT = [0, 1, 10, 15, 16, 18, 19, 31, 39]
@@ -229,6 +230,11 @@ class RC:
 
             value = normalized_registers[address]
             write_ok = self.write(address, value)
+
+            # An older firmware does not store bit 8 of register 31: atleast would run as majority.
+            if write_ok and address == 31 and self.read(address) != value:
+                self.logger.error(f"Register 31 does not keep the value {value}: auto-trigger mode not supported by this firmware")
+                write_ok = False
 
             if write_ok:
                 successful_registers.append(address)
@@ -844,14 +850,20 @@ class RC:
             return None
  
         exact_mode = bool(reg31_value & RC_REG31_MODE_BIT)
+        atleast_mode = bool(reg31_value & RC_REG31_ATLEAST_BIT) and not exact_mode
         decoded = {
             "raw": reg31_value,
-            "mode": "exact" if exact_mode else "majority",
+            "mode": "exact" if exact_mode else "atleast" if atleast_mode else "majority",
         }
  
         if exact_mode:
             channel_mask = reg31_value & RC_REG31_CHANNEL_MASK
             decoded["exact_channels"] = [
+                ch for ch in range(self.num_channels) if channel_mask & (1 << ch)
+            ]
+        elif atleast_mode:
+            channel_mask = reg31_value & RC_REG31_CHANNEL_MASK
+            decoded["atleast_channels"] = [
                 ch for ch in range(self.num_channels) if channel_mask & (1 << ch)
             ]
         else:
