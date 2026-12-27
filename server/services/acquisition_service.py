@@ -54,9 +54,9 @@ class TriggerConfiguration:
     window_ns: int = 400
     delay_ns: int = 800
 
-    auto_logic: str | None = None #None, majority, exact
+    auto_logic: str | None = None #None, majority, exact, atleast
     multiplicity: int | None = None #for majority auto logic
-    auto_channels: list[int] | None = None #for exact auto logic
+    auto_channels: list[int] | None = None #for exact and atleast auto logic
     coincidence_window_ns: int | None = None #auto logic; None = keep the value in register 15
 
     save_external: bool = False
@@ -724,7 +724,7 @@ class AcquisitionService:
 
         auto_logic = args.auto_logic
 
-        if (auto_logic not in {"majority", "exact"}):
+        if (auto_logic not in {"majority", "exact", "atleast"}):
             self.logger.error(f"Unsupported auto-trigger logic: {auto_logic}")
             return None
 
@@ -766,7 +766,7 @@ class AcquisitionService:
         raw_channels = args.channels
 
         if not isinstance(raw_channels, str):
-            self.logger.error(f"Invalid exact auto-trigger channel selection: {raw_channels!r}")
+            self.logger.error(f"Invalid {auto_logic} auto-trigger channel selection: {raw_channels!r}")
             return None
 
         auto_channels = []
@@ -792,7 +792,7 @@ class AcquisitionService:
         auto_channels.sort()
 
         if not auto_channels:
-            self.logger.error("At least one channel is required for exact auto-trigger")
+            self.logger.error(f"At least one channel is required for {auto_logic} auto-trigger")
             return None
 
         return TriggerConfiguration(
@@ -801,7 +801,7 @@ class AcquisitionService:
             polarity="default",
             window_ns=window_ns,
             delay_ns=delay_ns,
-            auto_logic="exact",
+            auto_logic=auto_logic,
             multiplicity=None,
             auto_channels=auto_channels,
             coincidence_window_ns=coinc_window_ns,
@@ -966,15 +966,15 @@ class AcquisitionService:
                     reg31_value |= 1 << bit
 
             #
-            # EXACT CHANNEL COMBINATION
+            # EXACT CHANNEL COMBINATION / AT LEAST THE SELECTED CHANNELS
             #
-            elif trigger_config.auto_logic == "exact":
+            elif trigger_config.auto_logic in {"exact", "atleast"}:
 
                 auto_channels = trigger_config.auto_channels or []
 
                 if not auto_channels:
                     self.logger.error(
-                        "Exact auto-trigger requested without channels"
+                        f"Auto-trigger {trigger_config.auto_logic} requested without channels"
                     )
                     return None
 
@@ -986,14 +986,14 @@ class AcquisitionService:
 
                 if missing_channels:
                     self.logger.error(
-                        f"Exact auto-trigger requires unavailable channels "
+                        f"Auto-trigger {trigger_config.auto_logic} requires unavailable channels "
                         f"{missing_channels}. Effective channels are "
                         f"{normalized_channels}"
                     )
                     return None
 
-                # bit 7 selects exact-channel logic
-                reg31_value |= 1 << 7
+                # bit 7 selects exact-channel logic, bit 8 at-least-these-channels logic
+                reg31_value |= 1 << (7 if trigger_config.auto_logic == "exact" else 8)
 
                 for channel in auto_channels:
                     reg31_value |= 1 << channel

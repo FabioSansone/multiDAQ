@@ -860,6 +860,16 @@ class MonitoringOrchestrator:
                     "exact channels "
                     f"{channels}"
                 )
+
+            elif mode == "atleast":
+                channels = auto_config.get(
+                    "atleast_channels", []
+                )
+
+                auto_description = (
+                    "at least channels "
+                    f"{channels}"
+                )
             
         trigger_table.add_row(
             "External trigger",

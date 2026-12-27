@@ -272,16 +272,22 @@ majority_parser.add_argument(
 )
 
 
-######################
-# AUTO TRIGGER EXACT #
-######################
+################################
+# AUTO TRIGGER EXACT / ATLEAST #
+################################
 
 exact_parser = auto_logic_subparsers.add_parser(
     "exact",
     help="Auto-trigger generated only by a specific channel combination",
 )
 
+atleast_parser = auto_logic_subparsers.add_parser(
+    "atleast",
+    help="Auto-trigger generated when all the selected channels are active, others are accepted",
+)
+
 _add_common_acquisition_arguments(exact_parser)
+_add_common_acquisition_arguments(atleast_parser)
 
 exact_parser.add_argument(
     "--channels",
@@ -293,38 +299,49 @@ exact_parser.add_argument(
     ),
 )
 
-exact_parser.add_argument(
-    "--window-ns",
-    type=int,
-    default=400,
+atleast_parser.add_argument(
+    "--channels",
+    type=str,
+    required=True,
     help=(
-        "Trigger acquisition window in ns. "
-        "The hardware resolution is 5 ns. "
-        "Default: 400 ns."
+        "Channels that must all be active; any other channel can be active too. "
+        'Use a comma-separated list, e.g. "0,1,4".'
     ),
 )
 
-exact_parser.add_argument(
-    "--delay-ns",
-    type=int,
-    default=800,
-    help=(
-        "Delay before opening the trigger window, in ns. "
-        "The hardware resolution is 5 ns. "
-        "Default: 800 ns."
-    ),
-)
+for _parser in (exact_parser, atleast_parser):
+    _parser.add_argument(
+        "--window-ns",
+        type=int,
+        default=400,
+        help=(
+            "Trigger acquisition window in ns. "
+            "The hardware resolution is 5 ns. "
+            "Default: 400 ns."
+        ),
+    )
 
-_add_coincidence_window_argument(exact_parser)
+    _parser.add_argument(
+        "--delay-ns",
+        type=int,
+        default=800,
+        help=(
+            "Delay before opening the trigger window, in ns. "
+            "The hardware resolution is 5 ns. "
+            "Default: 800 ns."
+        ),
+    )
 
-exact_parser.add_argument(
-    "--save-external",
-    action="store_true",
-    help=(
-        "Also save external-trigger events while auto-trigger "
-        "is the main trigger source."
-    ),
-)
+    _add_coincidence_window_argument(_parser)
+
+    _parser.add_argument(
+        "--save-external",
+        action="store_true",
+        help=(
+            "Also save external-trigger events while auto-trigger "
+            "is the main trigger source."
+        ),
+    )
 
 
 ####################
@@ -368,6 +385,7 @@ def do_acquisition(self, args: argparse.Namespace) -> None:
         acquisition start external
         acquisition start auto majority
         acquisition start auto exact
+        acquisition start auto atleast
         acquisition stop
     """
 
